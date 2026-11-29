@@ -697,7 +697,7 @@ impl App {
                         .with_hovered_tile(hovered_tile)
                         .with_battle_animation(app.battle_animation)
                         .with_rival_animation(app.rival_animation.as_ref())
-                        .with_flash_enabled(!window_is_open(app)),
+                        .with_blink_enabled(!window_is_open(app)),
                         area,
                     );
                     if app.show_help {
@@ -1077,7 +1077,7 @@ fn next_city_name(civ: Civilization, existing_cities: usize) -> String {
 /// Whether any floating window or dialog currently covers the board: the city
 /// window and its production picker, the command picker, the research,
 /// diplomacy, save-load and quit dialogs. While one is open the idle-unit
-/// flash is held at its off phase (`GameScreen::with_flash_enabled`), so the
+/// flash is held at its off phase (`GameScreen::with_blink_enabled`), so the
 /// blinking does not compete with the panel for attention; the player sees the
 /// flash resume the moment the window closes.
 fn window_is_open(app: &App) -> bool {

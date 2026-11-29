@@ -454,7 +454,7 @@ fn playing_app() -> (App, usize, usize) {
 #[test]
 fn a_floating_window_holds_the_unit_flash_off() {
     // Plain play leaves the idle-unit flash live; opening any floating window
-    // or dialog suppresses it (`GameScreen::with_flash_enabled` is driven off
+    // or dialog suppresses it (`GameScreen::with_blink_enabled` is driven off
     // `window_is_open`), and closing the panel re-arms it.
     let (mut app, _, _) = playing_app();
     assert!(!window_is_open(&app), "plain play keeps the flash live");

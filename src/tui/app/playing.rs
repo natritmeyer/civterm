@@ -649,7 +649,7 @@ impl App {
                 }
                 // The battle may have cost the player their acting unit (a
                 // repelled attacker is removed). Drop the stale selection so
-                // the map stops flashing a ghost.
+                // the map stops blinking a ghost.
                 if engine.player_units().iter().all(|u| u.id() != unit) {
                     self.selected_unit = None;
                 }

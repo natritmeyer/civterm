@@ -143,7 +143,7 @@ pub struct GameScreen<'a> {
     /// Whether the idle-unit flash may animate: the app pins it off while a
     /// floating window or dialog covers the board, so the blinking does not
     /// compete with the panel for attention.
-    flash_enabled: bool,
+    blink_enabled: bool,
     /// Whether the event log overlays the map pane's top-right corner.
     show_events: bool,
     /// The most recent event messages, oldest first.
@@ -193,7 +193,7 @@ impl<'a> GameScreen<'a> {
             hovered_tile: None,
             battle_animation: None,
             rival_animation: None,
-            flash_enabled: true,
+            blink_enabled: true,
         }
     }
 
@@ -222,8 +222,8 @@ impl<'a> GameScreen<'a> {
 
     /// Pin the idle-unit flash on or off: the app disables it while a window
     /// or dialog covers the board.
-    pub(crate) fn with_flash_enabled(mut self, enabled: bool) -> Self {
-        self.flash_enabled = enabled;
+    pub(crate) fn with_blink_enabled(mut self, enabled: bool) -> Self {
+        self.blink_enabled = enabled;
         self
     }
 
@@ -231,8 +231,8 @@ impl<'a> GameScreen<'a> {
     /// civilization flash colour: on for half a second, off for half a second,
     /// repeating once per second — unless the flash is disabled, in which case
     /// the tile is pinned to the off phase.
-    fn flash_phase(&self) -> bool {
-        self.flash_enabled && self.now.as_millis() % 1000 < 500
+    fn blink_phase(&self) -> bool {
+        self.blink_enabled && self.now.as_millis() % 1000 < 500
     }
 
     fn draw_main_map(&self, area: Rect, buf: &mut Buffer) {
@@ -244,7 +244,7 @@ impl<'a> GameScreen<'a> {
             return;
         }
 
-        let flashing = self.flash_phase();
+        let blinking = self.blink_phase();
         // City labels are drawn in a second pass, after every tile row has been
         // painted, so a label on one row's tiles is not overwritten by the next
         // map row below it.
@@ -291,7 +291,7 @@ impl<'a> GameScreen<'a> {
                     map_h,
                     self.selected_city,
                     self.selected_unit,
-                    flashing,
+                    blinking,
                     self.hover_target,
                     &hidden_units,
                 ) {
@@ -362,7 +362,7 @@ impl<'a> GameScreen<'a> {
                     }
                     if let Some(cell) = buf.cell_mut((col, row_y)) {
                         if selected_idle_here {
-                            if self.flash_phase() {
+                            if self.blink_phase() {
                                 let city = self.view.city_at(world_x, world_y);
                                 if city.is_some_and(|c| {
                                     self.view.civilization_of(c.owner())

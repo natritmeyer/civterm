@@ -456,7 +456,7 @@ fn the_idle_unit_flash_is_pinned_off_while_disabled() {
                         &[],
                         None,
                     )
-                    .with_flash_enabled(enabled),
+                    .with_blink_enabled(enabled),
                     frame.area(),
                 )
             })
@@ -493,9 +493,9 @@ fn row_text(buf: &Buffer, x0: u16, x1: u16, y: u16) -> String {
 fn painted_cell(
     view: &dyn GameView,
     selected_unit: Option<crate::model::units::UnitId>,
-    flashing: bool,
+    blinking: bool,
 ) -> (ratatui::buffer::Cell, Option<String>) {
-    painted_cell_with_animation(view, selected_unit, flashing, &HashSet::new())
+    painted_cell_with_animation(view, selected_unit, blinking, &HashSet::new())
 }
 
 /// Like `painted_cell`, but accepts the `hidden_units` set the rival-move
@@ -503,7 +503,7 @@ fn painted_cell(
 fn painted_cell_with_animation(
     view: &dyn GameView,
     selected_unit: Option<crate::model::units::UnitId>,
-    flashing: bool,
+    blinking: bool,
     hidden_units: &HashSet<crate::model::units::UnitId>,
 ) -> (ratatui::buffer::Cell, Option<String>) {
     let mut buf = Buffer::empty(Rect::new(0, 0, 20, 8));
@@ -518,7 +518,7 @@ fn painted_cell_with_animation(
         50,
         None,
         selected_unit,
-        flashing,
+        blinking,
         None,
         hidden_units,
     );
@@ -531,7 +531,7 @@ fn painted_cell_with_animation(
 fn painted_buffer(
     view: &dyn GameView,
     selected_unit: Option<crate::model::units::UnitId>,
-    flashing: bool,
+    blinking: bool,
 ) -> Buffer {
     let mut buf = Buffer::empty(Rect::new(0, 0, 20, 8));
     paint_tile(
@@ -545,7 +545,7 @@ fn painted_buffer(
         50,
         None,
         selected_unit,
-        flashing,
+        blinking,
         None,
         &HashSet::new(),
     );
@@ -694,22 +694,22 @@ fn a_selected_idle_unit_in_its_own_city_flashes_by_inverting() {
     let idle = crate::model::units::UnitId::new(1);
     let view = city_and_unit_view();
 
-    let (flashing, flashing_name) = painted_cell(&view, Some(idle), true);
-    assert_eq!(flashing.symbol(), "M", "on phase shows the unit letter");
+    let (blinking, blinking_name) = painted_cell(&view, Some(idle), true);
+    assert_eq!(blinking.symbol(), "M", "on phase shows the unit letter");
     assert!(
-        flashing.style().add_modifier.contains(Modifier::REVERSED),
+        blinking.style().add_modifier.contains(Modifier::REVERSED),
         "on phase inverts the tile so the flash reads against the own flag"
     );
     assert!(
-        flashing.style().add_modifier.contains(Modifier::BOLD),
+        blinking.style().add_modifier.contains(Modifier::BOLD),
         "the letter keeps its emphasis under the inversion"
     );
     assert_eq!(
-        flashing.style().bg,
+        blinking.style().bg,
         Some(civilization_color(Civilization::English)),
         "the stored colours keep the flag background the reversal swaps"
     );
-    assert_eq!(flashing_name.as_deref(), Some("London"));
+    assert_eq!(blinking_name.as_deref(), Some("London"));
 
     let (dimmed, dimmed_name) = painted_cell(&view, Some(idle), false);
     assert_eq!(
@@ -751,10 +751,10 @@ fn a_selected_idle_unit_in_a_foreign_city_blinks_against_the_occupation() {
     ));
     let idle = crate::model::units::UnitId::new(3);
 
-    let (flashing, _) = painted_cell(&foreign, Some(idle), true);
-    assert_eq!(flashing.symbol(), "M");
+    let (blinking, _) = painted_cell(&foreign, Some(idle), true);
+    assert_eq!(blinking.symbol(), "M");
     assert_eq!(
-        flashing.style().bg,
+        blinking.style().bg,
         Some(civilization_color(Civilization::English)),
         "on phase flashes the unit's own flag colour over the foreign city"
     );
@@ -784,10 +784,10 @@ fn a_selected_idle_unit_on_open_ground_keeps_its_letter_off_phase() {
     ));
     let idle = crate::model::units::UnitId::new(1);
 
-    let (flashing, _) = painted_cell(&open, Some(idle), true);
-    assert_eq!(flashing.symbol(), "M");
+    let (blinking, _) = painted_cell(&open, Some(idle), true);
+    assert_eq!(blinking.symbol(), "M");
     assert_eq!(
-        flashing.style().bg,
+        blinking.style().bg,
         Some(civilization_color(Civilization::English))
     );
 
@@ -866,14 +866,14 @@ fn the_flash_keeps_the_letter_legible_on_its_own_flag() {
     ));
     let idle = crate::model::units::UnitId::new(1);
 
-    let (flashing, _) = painted_cell(&open, Some(idle), true);
-    assert_eq!(flashing.symbol(), "M");
+    let (blinking, _) = painted_cell(&open, Some(idle), true);
+    assert_eq!(blinking.symbol(), "M");
     assert_eq!(
-        flashing.style().bg,
+        blinking.style().bg,
         Some(civilization_color(Civilization::English))
     );
     assert_ne!(
-        flashing.style().fg,
+        blinking.style().fg,
         Some(civilization_color(Civilization::English)),
         "the letter must not vanish into the flag background"
     );

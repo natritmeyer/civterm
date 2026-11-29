@@ -109,7 +109,7 @@ pub(crate) fn tile_style(explored: bool, terrain: Terrain) -> Style {
 /// Returns the city's name when the tile holds an explored city so callers can
 /// draw the label beneath it.
 ///
-/// `selected_city` outlines the matching city tile; `flashing` gates the
+/// `selected_city` outlines the matching city tile; `blinking` gates the
 /// selected-unit flash, which itself must be the selected unit with moves left.
 /// A selected idle unit's tile turns the flag colour for half a second, then
 /// dims; on an own city, which already wears that flag, the pulse instead
@@ -138,7 +138,7 @@ pub(crate) fn paint_tile(
     map_h: usize,
     selected_city: Option<CityId>,
     selected_unit: Option<UnitId>,
-    flashing: bool,
+    blinking: bool,
     hover_target: Option<(usize, usize)>,
     hidden_units: &HashSet<UnitId>,
 ) -> Option<String> {
@@ -179,7 +179,7 @@ pub(crate) fn paint_tile(
         let city = view.city_at(map_x, world_y);
 
         // Whether the selected unit, awaiting instruction, stands on this
-        // tile. The flash gates on this (rather than just `flashing`) so the
+        // tile. The flash gates on this (rather than just `blinking`) so the
         // off phase can still tell it is armed and let the city blink through.
         let selected_idle_here = selected_unit.is_some_and(|id| {
             view.unit(id).is_some_and(|u| {
@@ -206,7 +206,7 @@ pub(crate) fn paint_tile(
         // into garrison, so the tile shows its population digit as if
         // unoccupied. Any other unit still displays ahead of the population.
         // The unit awaiting orders, if it stands on this tile, is drawn on
-        // top of any other unit sharing the square, so the flashing glyph the
+        // top of any other unit sharing the square, so the blinking glyph the
         // player is looking for is the one they see rather than a rested one
         // buried beneath it.
         let visible_unit = selected_unit
@@ -295,7 +295,7 @@ pub(crate) fn paint_tile(
         // goes through `view.unit`, not `units_at`, so a unit being ferried
         // aboard a ship still flashes its carrier's tile; it has no map square
         // of its own but is still awaiting orders to disembark).
-        if flashing && selected_idle_here {
+        if blinking && selected_idle_here {
             if city.is_some_and(|c| view.civilization_of(c.owner()) == view.current_player()) {
                 style = style.add_modifier(Modifier::REVERSED);
             } else {
@@ -395,7 +395,7 @@ pub(crate) fn draw_city_label(buf: &mut Buffer, tile_cx: u16, row_y: u16, name: 
         if let Some(cell) = buf.cell_mut((col as u16, row_y)) {
             cell.set_symbol(&ch.to_string());
             // Keep the tile's background (and any flash styling) already
-            // painted, so a city name drawn over a unit or a flashing tile
+            // painted, so a city name drawn over a unit or a blinking tile
             // does not hide it: only the foreground becomes the label's.
             cell.set_style(cell.style().fg(CITY_LABEL_FG).add_modifier(Modifier::BOLD));
         }
