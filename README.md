@@ -22,21 +22,8 @@ run `xattr -d com.apple.quarantine civterm`. Homebrew installs are unaffected.
 ### Homebrew (macOS / Linux)
 
 ```bash
-brew tap natritmeyer/civterm
-brew install civterm
+brew install natritmeyer/tap/civterm
 ```
-
-Or as a one-liner:
-
-```bash
-brew install natritmeyer/civterm/civterm
-```
-
-The tap is a separate repository named `homebrew-civterm`: create that repo and
-copy [`Formula/civterm.rb`](Formula/civterm.rb) into its `Formula/` directory.
-After each release, update the `sha256` values in it from the published archives
-(see `scripts/update_formula.sh`). You can also run
-`make update-tap TAP_DIR=/path/to/homebrew-civterm` locally.
 
 ### From source
 
@@ -61,9 +48,6 @@ From the menu (`(N)ew Game`, `(L)oad Saved Game`, `(Q)uit`):
 2. Pick a competition level (how many rival civilizations).
 3. Pick a difficulty (Easy / Normal / Hard).
 4. Confirm to start.
-
-A sample save is included as `civterm.civ` in the repo root — load it from the
-menu to see a game in progress.
 
 ## Camera and movement
 
